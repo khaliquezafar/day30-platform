@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: platform
+  namespace: openshift-gitops
+spec:
+  goTemplate: true
+  generators:
+    - git:
+        repoURL: https://github.com/khaliquezafar/day30-platform.git
+        revision: main
+        directories:
+          - path: teams/*
+          - path: apps/*
+  template:
+    metadata:
+      name: '{{index .path.segments 0}}-{{.path.basename}}'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/khaliquezafar/day30-platform.git
+        targetRevision: main
+        path: '{{.path.path}}'
+      destination:
+        server: https://kubernetes.default.svc
+      syncPolicy:
+        automated: {prune: true, selfHeal: true}
+        retry: {limit: 10}

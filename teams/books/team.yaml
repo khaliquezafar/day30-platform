@@ -1,0 +1,63 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: books
+  labels: {team: books}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: books-build
+  labels: {team: books}
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: {name: team, namespace: books}
+spec:
+  hard: {requests.cpu: "2", requests.memory: 4Gi, limits.memory: 8Gi, pods: "20"}
+---
+apiVersion: v1
+kind: LimitRange
+metadata: {name: defaults, namespace: books}
+spec:
+  limits:
+    - type: Container
+      defaultRequest: {cpu: 50m, memory: 128Mi}
+      default: {memory: 512Mi}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: team-view, namespace: books}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: view}
+subjects:
+  - {apiGroup: rbac.authorization.k8s.io, kind: Group, name: team-books}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: team-edit, namespace: books-build}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: edit}
+subjects:
+  - {apiGroup: rbac.authorization.k8s.io, kind: Group, name: team-books}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: pull-images, namespace: books-build}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: "system:image-puller"}
+subjects:
+  - {apiGroup: rbac.authorization.k8s.io, kind: Group, name: "system:serviceaccounts:books"}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-rules, namespace: books}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+        - namespaceSelector:
+            matchLabels: {policy-group.network.openshift.io/ingress: ""}
+        - namespaceSelector:
+            matchLabels: {policy-group.network.openshift.io/host-network: ""}
+        - namespaceSelector:
+            matchLabels: {network.openshift.io/policy-group: monitoring}
