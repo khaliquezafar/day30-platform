@@ -2,7 +2,7 @@ import os, socket, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pg8000.native as pg
 
-VERSION = "1"
+VERSION = "2"
 
 def db(sql, **args):
     con = pg.Connection(os.environ["DB_USER"], host=os.environ["DB_HOST"],
