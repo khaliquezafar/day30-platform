@@ -1,0 +1,40 @@
+apiVersion: oadp.openshift.io/v1alpha1
+kind: DataProtectionApplication
+metadata:
+  name: company
+  namespace: openshift-adp
+spec:
+  configuration:
+    velero:
+      defaultPlugins: [openshift, aws]
+      podConfig:
+        resourceAllocations: {requests: {cpu: 100m, memory: 256Mi}}
+    nodeAgent:
+      enable: true
+      uploaderType: kopia
+      podConfig:
+        resourceAllocations: {requests: {cpu: 100m, memory: 256Mi}}
+  backupLocations:
+    - velero:
+        provider: aws
+        default: true
+        objectStorage: {bucket: backup, prefix: books}
+        config:
+          region: us-east-1
+          profile: default
+          s3ForcePathStyle: "true"
+          s3Url: http://192.168.50.50:8333
+          checksumAlgorithm: ""
+        credential: {name: cloud-credentials, key: cloud}
+---
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: books
+  namespace: openshift-adp
+spec:
+  schedule: "0 * * * *"
+  template:
+    includedNamespaces: [books]
+    defaultVolumesToFsBackup: true
+    ttl: 72h0m0s
