@@ -18,7 +18,7 @@ spec:
           ports:
             - {name: http, containerPort: 8080}
           env:
-            - {name: DB_HOST, value: databse}
+            - {name: DB_HOST, value: db}
             - {name: DB_USER, value: shop}
             - {name: DB_NAME, value: shop}
             - name: DB_PASSWORD
