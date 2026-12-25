@@ -1,0 +1,59 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: shop
+  namespace: books-build
+spec:
+  params:
+    - {name: url}
+    - {name: revision, default: main}
+    - name: image
+      default: image-registry.openshift-image-registry.svc:5000/books-build/shop
+  workspaces:
+    - name: shared
+  results:
+    - {name: digest, value: $(tasks.build.results.IMAGE_DIGEST)}
+  tasks:
+    - name: clone
+      taskRef:
+        resolver: cluster
+        params:
+          - {name: kind, value: task}
+          - {name: name, value: git-clone}
+          - {name: namespace, value: openshift-pipelines}
+      params:
+        - {name: URL, value: $(params.url)}
+        - {name: REVISION, value: $(params.revision)}
+      workspaces:
+        - {name: output, workspace: shared}
+    - name: test
+      runAfter: [clone]
+      workspaces:
+        - {name: source, workspace: shared}
+      taskSpec:
+        workspaces:
+          - name: source
+        steps:
+          - name: syntax
+            image: registry.access.redhat.com/ubi9/python-312
+            script: |
+              #!/bin/sh
+              set -e
+              cd $(workspaces.source.path)/src
+              python -c "import ast; ast.parse(open('app.py').read())"
+              grep -q '"/live"' app.py
+              echo "tests passed"
+    - name: build
+      runAfter: [test]
+      taskRef:
+        resolver: cluster
+        params:
+          - {name: kind, value: task}
+          - {name: name, value: buildah}
+          - {name: namespace, value: openshift-pipelines}
+      params:
+        - {name: IMAGE, value: "$(params.image):$(params.revision)"}
+        - {name: DOCKERFILE, value: ./src/Containerfile}
+        - {name: CONTEXT, value: ./src}
+      workspaces:
+        - {name: source, workspace: shared}
