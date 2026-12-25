@@ -3,4 +3,4 @@ resources: [db.yaml, db-sealed.yaml, web.yaml]
 images:
   - name: shop
     newName: image-registry.openshift-image-registry.svc:5000/books-build/shop
-    digest: sha256:5382304276aae1d47a15efd9f79faf489c4a7ebaadcf015caf417eb8853be032
+    digest: sha256:272cbcf780aa265fdc1756f1312b76466fc1586875cbcd25c63c61d90539befb
