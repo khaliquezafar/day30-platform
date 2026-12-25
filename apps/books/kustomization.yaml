@@ -1,5 +1,5 @@
 namespace: books
-resources: [db.yaml, db-sealed.yaml, web.yaml]
+resources: [db.yaml, db-sealed.yaml, web.yaml, monitoring.yaml]
 images:
   - name: shop
     newName: image-registry.openshift-image-registry.svc:5000/books-build/shop

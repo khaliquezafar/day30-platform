@@ -1,0 +1,24 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: web
+spec:
+  selector:
+    matchLabels: {app: web}
+  endpoints:
+    - {port: http, interval: 30s}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: shop
+spec:
+  groups:
+    - name: shop
+      rules:
+        - alert: ShopDown
+          expr: absent(shop_orders{namespace="books"})
+          for: 2m
+          labels: {severity: critical}
+          annotations:
+            summary: The shop can't reach its database or is not running.
