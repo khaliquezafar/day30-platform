@@ -9,5 +9,7 @@ spec:
     password: AgAEawVPcwAtkLZSIfM/CRPBzMRGjHr1er4I5Em8ZhEWGfhNMkPRxWdWQSIGfWQ6Oa5TVwH5J3qQwksxTaU83NEygT2mpCUW/LTdPxUOF2TOiIeJRLA+uw6VI95CP5MtGZymHqFRXESQFGvxqgTf5NUuxPpvUSmNCWOwAybBq7cRChx+6LTbuDgv+kTLVZwuO68ulbrycSYZ0sZCfxwxbCTlNBXz8AoQFJCuti5EquSKrGK0AEZ20xwGjhOHruF9Vba/XmnudYDexVePOMOYtmweZ6eowLDSSNUVhJjLvFvQ95FRB7AuCasQ3ecWQzzzXTbmkCeFQnLzO87QmQ1KxkBefSP3D59I/7cfs22ANYtxA42iZuCHojB89m4LjJycNqA1VUVBIA1WAr/Cd2A5vC+zdk+mzyQCCiQa/F3GOGmueWbaU6i2sr7QinvNz8wXHjM10cUbXL+Rl2ZbsHB2Ba89jJCS9aRAJdoUmAUVrLxr6dofzHiq6XiOtvZmgYyYSdYur5HBeits5qwVv2dWMO5AVKamgasQ1Ydz7kDLjdHCDOA9BdK4RleVX0V8Yi2RVCf9+LC8XX/nCOtlZMMqRaz56MxeHqbq85YbxUmpCP5wn0tn28SDyiZAO8LkD2SQ1MK+onwpYJIY3GDRhF2eZ1u1sHSfQNLJYrQtk/FDZAjhr+3mak8zwTlN9UdSVO7FWukwSYB/sF0U83jNk8M02EAkF6bpwFmkaxI9eBBZyWOvMg==
   template:
     metadata:
+      annotations:
+        sealedsecrets.bitnami.com/managed: "true"
       name: db
       namespace: books
